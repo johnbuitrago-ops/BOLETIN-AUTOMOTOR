@@ -1,0 +1,35 @@
+name: Actualizar boletín automotor
+
+on:
+  schedule:
+    # Cada 2 horas, en punto (hora UTC)
+    - cron: '0 */2 * * *'
+  workflow_dispatch: {}   # permite ejecutarlo manualmente desde la pestaña "Actions"
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generar boletín
+        run: node scripts/build.mjs
+
+      - name: Publicar cambios
+        run: |
+          git config user.name "boletin-bot"
+          git config user.email "boletin-bot@users.noreply.github.com"
+          git add docs/index.html
+          git diff --quiet --cached || git commit -m "Actualización automática del boletín"
+          git push
